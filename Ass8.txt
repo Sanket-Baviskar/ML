@@ -1,0 +1,44 @@
+# ==============================================================================
+# ASSIGNMENT 8 (Ass8.ipynb): GAUSSIAN NAIVE BAYES & CONFUSION MATRIX
+# ==============================================================================
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import precision_score, recall_score, f1_score, confusion_matrix
+from sklearn.datasets import load_iris
+
+# 1. Load the Iris dataset and split into features (X) and target (y)
+#df = pd.read_csv("your_file.csv").dropna()
+iris = load_iris(as_frame=True)
+df = iris.frame.dropna()
+X = pd.get_dummies(df.drop(columns=["target"]), drop_first=True)
+y = df["target"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+# 2. Train Gaussian Naive Bayes classifier and generate test predictions
+model = GaussianNB()
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+# 3. Calculate macro-averaged Precision, Recall, and F1-Score
+prec = precision_score(y_test, y_pred, average="macro", zero_division=0)
+rec = recall_score(y_test, y_pred, average="macro", zero_division=0)
+f1 = f1_score(y_test, y_pred, average="macro", zero_division=0)
+
+print("Precision:", round(prec, 4))
+print("Recall   :", round(rec, 4))
+print("F1-Score :", round(f1, 4))
+
+# 4. Compute and visualize the Confusion Matrix as a heatmap
+cm = confusion_matrix(y_test, y_pred)
+sns.heatmap(cm, annot=True, fmt="d", cmap="Blues")
+plt.xlabel("Predicted")
+plt.ylabel("Actual")
+plt.title("Naive Bayes Confusion Matrix")
+plt.show()

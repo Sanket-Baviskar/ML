@@ -1,0 +1,42 @@
+# ==============================================================================
+# ASSIGNMENT 9 (Ass9.ipynb): TEXT CLASSIFICATION (MULTINOMIAL NAIVE BAYES)
+# ==============================================================================
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score, classification_report
+
+# 1. Load news dataset and remove rows with missing text or labels
+df = pd.read_csv("news.csv", encoding="latin1")
+df = df.dropna(subset=["text", "label"])
+
+# Split raw text and labels into 80% training and 20% testing sets
+X_train, X_test, y_train, y_test = train_test_split(
+    df["text"], df["label"], test_size=0.2, random_state=42
+)
+
+# 2. Convert text documents into a matrix of token/word counts (Bag-of-Words)
+vec = CountVectorizer()
+X_train_v = vec.fit_transform(X_train)
+X_test_v = vec.transform(X_test)
+
+# 3. Train Multinomial Naive Bayes classifier and evaluate performance
+model = MultinomialNB()
+model.fit(X_train_v, y_train)
+y_pred = model.predict(X_test_v)
+
+print("Accuracy:", round(accuracy_score(y_test, y_pred) * 100, 2), "%")
+print(classification_report(y_test, y_pred, zero_division=0))
+
+# 4. Predict on a live user-inputted news headline
+news = input("Enter news: ")
+print("Prediction:", model.predict(vec.transform([news]))[0])
+
+# 5. Plot a bar chart showing the distribution of REAL vs. FAKE news
+df["label"].value_counts().plot(kind="bar")
+plt.title("Real vs Fake News Count")
+plt.ylabel("Count")
+plt.show()

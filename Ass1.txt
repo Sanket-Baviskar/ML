@@ -1,0 +1,39 @@
+# ==============================================================================
+# ASSIGNMENT 1 (ASS1.ipynb): PANDAS DATAFRAME BASICS & LINE PLOT
+# ==============================================================================
+
+# Note: In the notebook, `!pip install pandas` and `pip install matplot` were run.
+# (`matplotlib` is the actual plotting library; `matplot` is an unrelated wrapper).
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# 1. Create a sample housing dataset as a Python dictionary
+data = {
+    "HouseNo": [1, 2, 3, 4, 5, 6],
+    "BHK": [2, 2, 3, 3, 4, 3],
+    "SQFeetArea": [1200, 1800, 2200, 2700, 3000, 2900],
+    "price": [25000, 30000, 35000, 40000, 42000, 41000]
+}
+
+# 2. Convert the dictionary into a Pandas DataFrame and inspect it
+df = pd.DataFrame(data)
+print(df)
+df.info()   # Check column names, non-null counts, and data types
+df.head()   # View the first 5 rows
+df.shape    # View dimensions: (6 rows, 4 columns)
+
+# 3. Export the DataFrame to a CSV file (without row index) and read it back
+df.to_csv("First.csv", index=False)
+ef = pd.read_csv("First.csv")
+
+# Inspect the newly loaded DataFrame
+print(ef)
+ef.shape
+ef.head()
+
+# 4. Plot Square Feet Area vs. Price using a red dashed line with circular markers
+x = data["SQFeetArea"]
+y = data["price"]
+plt.plot(x, y, color='red', linestyle='--', marker='o')
+plt.show()

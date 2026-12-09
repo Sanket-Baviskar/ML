@@ -1,0 +1,43 @@
+# ==============================================================================
+# ASSIGNMENT 6 (ass6.ipynb): DECISION TREE VS. RANDOM FOREST
+# ==============================================================================
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
+from sklearn.datasets import load_iris
+
+# 1. Load the Iris dataset and prepare features (X) and target (y)
+iris = load_iris(as_frame=True)
+pd.read_csv("your_file.csv").dropna()
+df = iris.frame.dropna()
+X = pd.get_dummies(df.drop(columns=["target"]), drop_first=True)
+y = df["target"]
+
+# Split into 80% training and 20% testing sets
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+# 2. Train and evaluate a single Decision Tree Classifier
+dt = DecisionTreeClassifier(random_state=42)
+dt.fit(X_train, y_train)
+dt_acc = accuracy_score(y_test, dt.predict(X_test)) * 100
+
+# 3. Train and evaluate a Random Forest Classifier (100 trees)
+rf = RandomForestClassifier(n_estimators=100, random_state=42)
+rf.fit(X_train, y_train)
+rf_acc = accuracy_score(y_test, rf.predict(X_test)) * 100
+
+# Print accuracy results
+print("Decision Tree Accuracy:", round(dt_acc, 2), "%")
+print("Random Forest Accuracy:", round(rf_acc, 2), "%")
+
+# 4. Visualize accuracy comparison using a bar chart
+plt.bar(["Decision Tree", "Random Forest"], [dt_acc, rf_acc])
+plt.ylabel("Accuracy (%)")
+plt.title("Decision Tree vs Random Forest")
+plt.show()

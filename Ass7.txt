@@ -1,0 +1,44 @@
++# ==============================================================================
+# ASSIGNMENT 7 (Ass7.ipynb): K-MEANS & HIERARCHICAL CLUSTERING
+# ==============================================================================
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans, AgglomerativeClustering
+from scipy.cluster.hierarchy import dendrogram, linkage  # Imported (unused)
+
+# 1. Load sales dataset and keep only numerical columns
+df = pd.read_csv("sales_data_sample.csv", encoding="latin1")
+X = df.select_dtypes(include="number")
+
+# Fill missing numerical values with the column median
+X = X.fillna(X.median())
+
+# Standardize features (mean=0, variance=1) prior to clustering
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# 2. Apply K-Means Clustering (k=3)
+kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
+df["KMeans_Cluster"] = kmeans.fit_predict(X_scaled)
+print("K-Means Cluster Counts:\n", df["KMeans_Cluster"].value_counts())
+
+# 3. Apply Agglomerative Hierarchical Clustering (3 clusters)
+hc = AgglomerativeClustering(n_clusters=3)
+df["HC_Cluster"] = hc.fit_predict(X_scaled)
+print("\nHierarchical Cluster Counts:\n", df["HC_Cluster"].value_counts())
+
+# 4. Scatter plot of K-Means clusters (using first two scaled features)
+plt.scatter(X_scaled[:, 0], X_scaled[:, 1], c=df["KMeans_Cluster"])
+plt.xlabel(X.columns[0])
+plt.ylabel(X.columns[1])
+plt.title("K-Means Clustering")
+plt.show()
+
+# 5. Scatter plot of Hierarchical clusters (using first two scaled features)
+plt.scatter(X_scaled[:, 0], X_scaled[:, 1], c=df["HC_Cluster"])
+plt.xlabel(X.columns[0])
+plt.ylabel(X.columns[1])
+plt.title("Hierarchical Clustering")
+plt.show()

@@ -1,0 +1,65 @@
+# ==============================================================================
+# ASSIGNMENT 4 (Ass4.ipynb): EXPLORATORY DATA ANALYSIS (EDA)
+# ==============================================================================
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+
+# Set visual theme for cleaner plots
+sns.set_theme(style="whitegrid")
+
+# Load Seaborn's built-in 'tips' dataset
+#df = pd.read_csv("filename.csv")
+df = sns.load_dataset("tips")
+
+# 1. Inspect dataset structure, summary statistics, and missing values
+print(df.head())
+print(df.shape)
+print(df.info())
+print(df.describe())
+print(df.describe(include=["object", "category"]))
+print(df.isnull().sum())
+
+# 2. Check for duplicate rows
+duplicate_count = df.duplicated().sum()
+print(f"\n=== DUPLICATE RECORDS COUNT: {duplicate_count} ===")
+if duplicate_count > 0:
+    print(df[df.duplicated()])
+    # Optional: df = df.drop_duplicates().reset_index(drop=True)
+
+# 3. Dynamically separate numerical and categorical column names
+num_cols = df.select_dtypes(include=["int64", "float64"]).columns.tolist()
+cat_cols = df.select_dtypes(include=["object", "category"]).columns.tolist()
+
+c1, c2 = num_cols[0], num_cols[1]  # 'total_bill' and 'tip'
+cat = cat_cols[0] if len(cat_cols) > 0 else num_cols[-1]  # 'sex'
+
+# 4. Univariate Analysis (Histogram with KDE & Boxplot for 'total_bill')
+sns.histplot(df[c1], bins=10, kde=True)
+plt.title("Histogram of " + c1)
+plt.show()
+
+sns.boxplot(y=df[c1])
+plt.title("Boxplot of " + c1)
+plt.show()
+
+# 5. Bivariate Analysis (Scatterplot of 'total_bill' vs 'tip' colored by 'sex')
+sns.scatterplot(data=df, x=c1, y=c2, hue=cat)
+plt.title(c1 + " vs " + c2)
+plt.show()
+
+# 6. Multivariate Analysis (Correlation Matrix & Heatmap)
+# Note: The notebook plots the correlation heatmap twice with slightly different titles
+sns.heatmap(df[num_cols].corr(), annot=True, cmap="coolwarm", fmt=".2f")
+plt.title("Correlation Heatmap")
+plt.show()
+
+plt.figure(figsize=(6, 5))
+corr_matrix = df[num_cols].corr()
+print("\n=== CORRELATION MATRIX ===")
+print(corr_matrix)
+sns.heatmap(corr_matrix, annot=True, cmap="coolwarm", fmt=".2f", square=True)
+plt.title("Multivariate Analysis: Correlation Heatmap")
+plt.tight_layout()
+plt.show()

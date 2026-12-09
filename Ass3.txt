@@ -1,0 +1,60 @@
+# ==============================================================================
+# ASSIGNMENT 3 (Ass3.ipynb): DATA CLEANING, IMPUTATION, SCALING & ENCODING
+# ==============================================================================
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 1. Create a sample dataset containing missing values (np.nan)
+data = {
+    'Age': [25, np.nan, 30, 22, 28],
+    'Salary': [50000, 60000, np.nan, 45000, 52000],
+    'Gender': ['Male', 'Female', 'Female', 'Male', np.nan],
+    'Department': ['HR', 'IT', 'Finance', 'IT', 'HR']
+}
+
+df = pd.DataFrame(data)
+print("Original Dataset:")
+print(df)
+
+# 2. Visualize missing value counts per column before cleaning
+missing_before = df.isnull().sum()
+missing_before.plot(kind="bar")
+plt.title("Missing Values Before Cleaning")
+plt.ylabel("Count")
+plt.show()
+
+# 3. Handle Missing Values (Imputation)
+# Impute numerical columns with their mean
+df['Age'] = df['Age'].fillna(df['Age'].mean())
+df['Salary'] = df['Salary'].fillna(df['Salary'].mean())
+
+# Impute categorical column with its mode (most frequent value)
+df['Gender'] = df['Gender'].fillna(df['Gender'].mode()[0])
+print(df)
+
+# 4. Feature Scaling (Min-Max Normalization to [0, 1] range)
+df['Age'] = (df['Age'] - df['Age'].min()) / (df['Age'].max() - df['Age'].min())
+df['Salary'] = (df['Salary'] - df['Salary'].min()) / (df['Salary'].max() - df['Salary'].min())
+print(df)
+
+# 5. Categorical Encoding
+# Binary mapping for Gender
+df['Gender'] = df['Gender'].map({'Male': 0, 'Female': 1})
+
+# One-Hot Encoding for Department
+df = pd.get_dummies(df, columns=['Department'])
+print(df)
+
+# 6. Verify that all missing values have been handled
+print("\nMissing After:\n", df.isnull().sum())
+print("\nPreprocessed Data:\n", df.head())
+
+# Note: The last cell in the notebook re-ran the missing value bar plot on the
+# cleaned DataFrame (still titled "Missing Values Before Cleaning"), showing 0s.
+missing_before = df.isnull().sum()
+missing_before.plot(kind="bar")
+plt.title("Missing Values Before Cleaning")
+plt.ylabel("Count")
+plt.show()

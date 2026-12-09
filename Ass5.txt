@@ -1,0 +1,51 @@
+# ==============================================================================
+# ASSIGNMENT 5 (Ass5.ipynb): K-NEAREST NEIGHBORS (KNN) CLASSIFICATION
+# ==============================================================================
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import MinMaxScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+from sklearn.datasets import load_iris
+
+# 1. Load the Iris dataset and drop any missing rows
+iris = load_iris(as_frame=True)
+df = iris.frame.dropna()
+#df = pd.read_csv("your_file.csv").dropna()
+df.head()
+
+# 2. Separate features (X) and target labels (y)
+X = pd.get_dummies(df.drop(columns=["target"]), drop_first=True)
+y = df["target"]
+
+# Split into 80% training and 20% testing sets with stratified class distribution
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+# 3. Scale features using MinMaxScaler (required since KNN is distance-based)
+scaler = MinMaxScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# 4. Evaluate KNN accuracy across K values from 1 to 10
+k_values = range(1, 11)
+accuracies = []
+
+for k in k_values:
+    model = KNeighborsClassifier(n_neighbors=k)
+    model.fit(X_train, y_train)
+    y_pred = model.predict(X_test)
+    acc = accuracy_score(y_test, y_pred) * 100
+    accuracies.append(acc)
+    print("K =", k, "Accuracy =", round(acc, 2), "%")
+
+# 5. Plot Accuracy vs. K Value (peaks at K=7 with 100% accuracy)
+plt.plot(k_values, accuracies, marker="o")
+plt.xlabel("K Value")
+plt.ylabel("Accuracy (%)")
+plt.title("KNN Accuracy vs K")
+plt.grid(True)
+plt.show()
